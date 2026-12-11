@@ -6,7 +6,7 @@
 
 #define LED_PIN GPIO_NUM_5
 #define BUTTON_PIN GPIO_NUM_4
-static const uint32_t sleep_time = 1000;
+static const uint32_t sleep_time = 1750;
 static const char *TAG = "main";
 
 void app_main(void){
@@ -31,13 +31,14 @@ void app_main(void){
         gpio_config(&out_config);
 
         uint32_t led_state = 0;
+        uint32_t button_state;
 
        while(1){
                 
-
-                led_state = !led_state; 
+                button_state = gpio_get_level(BUTTON_PIN);
+                led_state = !button_state; 
                 gpio_set_level(LED_PIN, led_state);
-                ESP_LOGI(TAG, "LED State: %d", led_state);
+                ESP_LOGI(TAG, "LED State: %d | Button Pin: %d", led_state, button_state);
 
                 vTaskDelay(sleep_time / portTICK_RATE_MS);
 
