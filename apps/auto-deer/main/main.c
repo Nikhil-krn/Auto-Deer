@@ -29,20 +29,18 @@ void app_main(void){
 
         gpio_config(&in_config);
         gpio_config(&out_config);
-        // vTaskDelay(pdMS_TO_TICKS(60000));
-
-        int last_state = -1;
+        //vTaskDelay(pdMS_TO_TICKS(60000));
 
        while(1){
                 
                 int sensor_state = gpio_get_level(SENSOR_PIN);
-                if(sensor_state !=last_state){ 
+                if(sensor_state){ 
                         gpio_set_level(LED_PIN, sensor_state);
                         ESP_LOGI(TAG, " PIR Output: %d", sensor_state);
-                        last_state = sensor_state;
                 }
                 else{
-                        ESP_LOGI(TAG, "skipped  .......... PIR Output: %d", sensor_state);
+                        gpio_set_level(LED_PIN, sensor_state);
+                        ESP_LOGI(TAG, " PIR Output: %d", sensor_state);
                 }
                 vTaskDelay(sleep_time / portTICK_RATE_MS);
 
