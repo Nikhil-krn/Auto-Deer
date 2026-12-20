@@ -17,17 +17,16 @@
 #include "esp_now.h"
 #include "lwip/sockets.h"
 
-#define LED_ON           1
-#define LED_OFF          0
+#define ON               1
+#define OFF              0
 #define WIFI_CHANNEL     6
 #define DELAY            750
 #define SERVER_SSID      "Auto-deer Server"
 #define SERVER_PASS      "autodeer@916"
 
-// STA MAC of the ESP-01 client (printed on the client's serial output)
-static uint8_t client_mac[6]    = {0x88, 0xB3, 0x03, 0xAB, 0xB2, 0x4D};
+// STA MAC of the ESP-01 client (printed on the client's serial output)MAC: c4:5b:be:f5:df:71
+static uint8_t client_mac[6]    = {0xC4, 0x5B, 0xBE, 0xF5, 0xDF, 0x71};
 
-static volatile int relay_state      = 0;
 static volatile uint32_t sent_count  = 0;
 
 static const gpio_num_t pir_pin = GPIO_NUM_4;
@@ -107,17 +106,17 @@ static void pir_task(void *arg)
         uint32_t evt;
         int pir_state = 0;
         TickType_t wait = portMAX_DELAY;
-        
+
         while(1){
                 BaseType_t got = xQueueReceive(pir_evt_queue, &evt, wait);
                 pir_state = gpio_get_level(pir_pin);
-                relay_state = pir_state;
 
-                if(pir_state && got == pdPASS) send_relay_state(1);
+                if(pir_state && got == pdPASS){
+                        send_relay_state(ON);
+                }
 
                 wait = pir_state ? (DELAY / portTICK_PERIOD_MS)
                                  : portMAX_DELAY;
-                ESP_LOGI("----pir----", "stack free: %u", (unsigned) uxTaskGetStackHighWaterMark(NULL));
         }
 
 }
@@ -193,7 +192,7 @@ static void gpio_init(void)
                 .intr_type = GPIO_INTR_DISABLE,
         };
         gpio_config(&out_config);
-        gpio_set_level(led_pin, LED_OFF);
+        gpio_set_level(led_pin, OFF);
 
         pir_evt_queue = xQueueCreate(8, sizeof(uint32_t));
 
@@ -221,8 +220,8 @@ void app_main(void){
 
         ESP_LOGI("----main----", "\nTimer Initialised\n");
 
-        xTaskCreate(pir_task,  "----PIR_debug----", 3072, NULL, 6, NULL);
-        xTaskCreate(http_task, "----http_debug----",4096, NULL, 5, NULL);
-        xTaskCreate(led_task,  "----LED_debug----", 2048, NULL, 3, NULL);
+        xTaskCreate(pir_task,  "----PIR_debug----", 2048, NULL, 6, NULL);
+        xTaskCreate(http_task, "----http_debug----",3072, NULL, 5, NULL);
+        xTaskCreate(led_task,  "----LED_debug----", 1536, NULL, 3, NULL);
 
 }
