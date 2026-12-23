@@ -25,9 +25,10 @@
 #define SERVER_PASS      "autodeer@916"
 
 // STA MAC of the ESP-01 client (printed on the client's serial output)MAC: c4:5b:be:f5:df:71
-static uint8_t client_mac[6]    = {0xC4, 0x5B, 0xBE, 0xF5, 0xDF, 0x71};
+static uint8_t client_mac[6]    = {0xc4, 0x5b, 0xbe, 0xf5, 0xdf, 0x71};
 
 static volatile uint32_t sent_count  = 0;
+static volatile int relay_state      = 0;
 
 static const gpio_num_t pir_pin = GPIO_NUM_4;
 static const gpio_num_t led_pin = GPIO_NUM_5;
@@ -68,10 +69,10 @@ static void autodeer_send_cb(const uint8_t *mac, esp_now_send_status_t status)
         ESP_LOGI("----SEND Callback Function----", "Delivery %s", status == ESP_NOW_SEND_SUCCESS ? "Ok" : "Failed");
 }
 
-static void send_relay_state(uint8_t on)
+static void send_relay_state(uint8_t state)
 {
         static uint8_t tx_byte;
-        tx_byte = on;
+        tx_byte = state;
 
         esp_err_t err = esp_now_send(client_mac, &tx_byte, 1);
         sent_count++;
@@ -110,6 +111,7 @@ static void pir_task(void *arg)
         while(1){
                 BaseType_t got = xQueueReceive(pir_evt_queue, &evt, wait);
                 pir_state = gpio_get_level(pir_pin);
+                relay_state = pir_state;
 
                 if(pir_state && got == pdPASS){
                         send_relay_state(ON);
