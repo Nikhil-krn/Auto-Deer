@@ -86,6 +86,7 @@ static void autodeer_setup(void)
 {
         ESP_ERROR_CHECK(esp_now_init());
         ESP_ERROR_CHECK(esp_now_register_send_cb(autodeer_send_cb));
+        ESP_LOGI("----esp now setup----", "setup complete");
 
         esp_now_peer_info_t peer_conf = {0};
         memcpy(peer_conf.peer_addr, client_mac, 6);
@@ -110,6 +111,7 @@ static void pir_task(void *arg)
 
         while(1){
                 BaseType_t got = xQueueReceive(pir_evt_queue, &evt, wait);
+                ESP_LOGI("----pir_task----", "got an Interrupt");
                 pir_state = gpio_get_level(pir_pin);
                 relay_state = pir_state;
 
@@ -179,7 +181,9 @@ static void led_task(void *arg)
         (void) arg;
 
         while(1){
-                gpio_set_level(led_pin, gpio_get_level(pir_pin));
+                int pir_state = gpio_get_level(pir_pin);
+                gpio_set_level(led_pin, pir_state);
+
                 vTaskDelay(100 / portTICK_PERIOD_MS);
         }
 }
