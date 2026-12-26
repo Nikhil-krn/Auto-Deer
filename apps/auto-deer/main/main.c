@@ -80,6 +80,7 @@ static void send_relay_state(uint8_t state)
         if(err != ESP_OK){
                 ESP_LOGE("----SEND Function----", "sending failed: %s", esp_err_to_name(err));
         }
+        
 }
 
 static void autodeer_setup(void)
